@@ -1,0 +1,43 @@
+{
+  "restaurant_name": "AQ Restaurant",
+
+  "address": "Bahadurabad, Karachi",
+
+  "phone": "+92-300-1234567",
+
+  "timing": "12 PM - 11 PM",
+
+  "menu": [
+
+    {
+      "name": "Zinger Burger",
+      "price": 650
+    },
+
+    {
+      "name": "Chicken Biryani",
+      "price": 350
+    },
+
+    {
+      "name": "BBQ Platter",
+      "price": 1800
+    },
+
+    {
+      "name": "Pizza Large",
+      "price": 1600
+    },
+
+    {
+      "name": "Fries",
+      "price": 250
+    },
+
+    {
+      "name": "Cold Drink",
+      "price": 150
+    }
+
+  ]
+}
