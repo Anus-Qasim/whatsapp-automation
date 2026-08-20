@@ -43,10 +43,6 @@ except TimeoutException:
 processed_messages: set[str] = set()
 
 
-import time
-from selenium.webdriver.common.by import By
-
-
 def open_chat(row):
     """Opens an unread chat and waits for the main chat pane to render."""
     try:

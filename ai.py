@@ -1,6 +1,7 @@
 import os
 import json
 from typing import Any
+from database import db
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -9,15 +10,7 @@ from openai.types.chat import (
     ChatCompletionFunctionToolParam,
 )
 
-from database import db
-
-
 load_dotenv()
-
-
-# ==========================================================
-# OMNIROUTE
-# ==========================================================
 
 OMNIROUTE_API_KEY = os.getenv("OMNIROUTE_API_KEY")
 
@@ -43,10 +36,6 @@ client = OpenAI(
     base_url=OMNIROUTE_BASE_URL,
 )
 
-
-# ==========================================================
-# RESTAURANT DATA
-# ==========================================================
 
 try:
 
@@ -121,10 +110,6 @@ Only place an order after the customer clearly confirms it.
 """
 
 
-# ==========================================================
-# PLACE ORDER FUNCTION
-# ==========================================================
-
 def place_order(
     customer_id: int,
     items_json: str,
@@ -157,10 +142,6 @@ def place_order(
             f"Error executing place_order tool: {err}"
         )
 
-
-# ==========================================================
-# OPENAI TOOL DEFINITION
-# ==========================================================
 
 PLACE_ORDER_TOOL: ChatCompletionFunctionToolParam = {
     "type": "function",
@@ -204,10 +185,6 @@ PLACE_ORDER_TOOL: ChatCompletionFunctionToolParam = {
     },
 }
 
-
-# ==========================================================
-# CHAT HISTORY
-# ==========================================================
 
 _chat_histories: dict[
     str,
@@ -254,10 +231,6 @@ def load_history_from_db(
     return history
 
 
-# ==========================================================
-# AI REPLY
-# ==========================================================
-
 def get_ai_reply(
     customer_id: str,
     user_message: str,
@@ -267,9 +240,7 @@ def get_ai_reply(
 
         numeric_customer_id = int(customer_id)
 
-        # --------------------------------------------------
-        # Load history
-        # --------------------------------------------------
+       
 
         if (
             customer_id not in _chat_histories
@@ -280,10 +251,7 @@ def get_ai_reply(
                 load_history_from_db(customer_id)
             )
 
-        # --------------------------------------------------
-        # Messages
-        # --------------------------------------------------
-
+       
         messages: list[ChatCompletionMessageParam] = [
 
             {
@@ -302,9 +270,7 @@ def get_ai_reply(
             "content": user_message,
         })
 
-        # --------------------------------------------------
-        # FIRST AI REQUEST
-        # --------------------------------------------------
+       
 
         response = client.chat.completions.create(
 
@@ -323,10 +289,7 @@ def get_ai_reply(
 
         assistant_message = response.choices[0].message
 
-        # --------------------------------------------------
-        # TOOL CALL
-        # --------------------------------------------------
-
+        
         if assistant_message.tool_calls:
 
             # Convert assistant message to dictionary
@@ -336,7 +299,7 @@ def get_ai_reply(
                 )
             )
 
-            # Mypy ko explicit type dena
+            
             messages.append(
                 assistant_dict  # type: ignore[arg-type]
             )
@@ -349,9 +312,7 @@ def get_ai_reply(
                 ):
                     continue
 
-                # ------------------------------------------
-                # Parse arguments
-                # ------------------------------------------
+                
 
                 try:
 
@@ -363,9 +324,7 @@ def get_ai_reply(
 
                     args = {}
 
-                # ------------------------------------------
-                # Get order data
-                # ------------------------------------------
+               
 
                 items_json = str(
                     args.get(
@@ -397,12 +356,7 @@ def get_ai_reply(
                     )
                 )
 
-                # ------------------------------------------
-                # IMPORTANT
-                #
-                # customer_id AI se nahi lena.
-                # Database/customer se lena.
-                # ------------------------------------------
+               
 
                 tool_result = place_order(
 
@@ -415,9 +369,7 @@ def get_ai_reply(
                     delivery_address=delivery_address,
                 )
 
-                # ------------------------------------------
-                # Tool response
-                # ------------------------------------------
+                
 
                 messages.append({
 
@@ -429,9 +381,7 @@ def get_ai_reply(
 
                 })
 
-            # ------------------------------------------------
-            # SECOND AI REQUEST
-            # ------------------------------------------------
+           
 
             final_response = (
                 client.chat.completions.create(
@@ -461,9 +411,7 @@ def get_ai_reply(
                 or ""
             ).strip()
 
-        # --------------------------------------------------
-        # SAVE MEMORY
-        # --------------------------------------------------
+      
 
         _chat_histories[customer_id].append({
 
@@ -481,7 +429,7 @@ def get_ai_reply(
 
         })
 
-        # Keep last 10 messages
+     
 
         if len(
             _chat_histories[customer_id]
